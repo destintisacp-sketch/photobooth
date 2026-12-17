@@ -1,109 +1,147 @@
 
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Photobooth</title>
-<link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jepret Kece Photo Booth</title>
+<meta name="claude:search" content="Photo booth online berbahasa Indonesia. Ambil empat foto lewat kamera atau galeri, pilih filter dan bingkai, lalu unduh sebagai strip foto. Tampilan bernuansa tirai bilik foto.">
+<link href="https://fonts.googleapis.com/css2?family=Shrikhand&family=DM+Sans:wght@400;700&display=swap" rel="stylesheet">
 <style>
-body{margin:0;min-height:100vh;background:#f3ead9;color:#fff;font:15px system-ui,sans-serif;text-align:center}
-main{max-width:360px;margin:auto;padding:16px;background:#3a2b22ee;border-radius:24px}
-h1{font:30px Pacifico,cursive;margin:6px 0 14px;text-shadow:0 0 14px #f3ead9}
-#kotak{position:relative;border-radius:22px;overflow:hidden;border:3px solid #f3ead9;box-shadow:0 0 26px #0004;background:#000}
-video{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;transform:scaleX(-1)}
-#angka{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:110px;font-weight:800;text-shadow:0 0 20px #000}
-#kilat{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .35s}
-button{margin:14px 4px 0;padding:14px 26px;border:0;border-radius:40px;font-size:16px;font-weight:700;background:#f3ead9;color:#3a2b22}
-#hasil{display:none}
-#hasil img{width:80%;border-radius:12px;box-shadow:0 8px 30px #0009}
+:root{color-scheme:light;--bg:#a3122f;--fold:#8c0d27;--panel:#fff6f8;--ink:#2a0710;--hi:#ffd23f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#4d0917;--fold:#3a0611;--panel:#241217;--ink:#ffe9ee}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#4d0917;--fold:#3a0611;--panel:#241217;--ink:#ffe9ee}
+*{box-sizing:border-box}
+body{margin:0;font-family:"DM Sans",sans-serif;background:repeating-linear-gradient(90deg,var(--bg) 0 38px,var(--fold) 38px 64px);color:var(--ink)}
+main{max-width:860px;margin:auto;padding:16px;display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+h1{width:100%;margin:0;text-align:center;font:400 clamp(2rem,9vw,3.5rem) Shrikhand,cursive;color:var(--hi)}
+section{background:var(--panel);border-radius:18px;padding:14px;flex:1 1 300px;min-width:0}
+.view{position:relative;aspect-ratio:4/3;background:#000;border-radius:10px;overflow:hidden}
+video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+#count{position:absolute;inset:0;display:grid;place-items:center;font:8rem Shrikhand,cursive;color:#fff;text-shadow:0 4px 20px #000}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+button,.btn{font:700 1rem "DM Sans",sans-serif;border:2px solid var(--ink);background:transparent;color:var(--ink);border-radius:99px;padding:9px 16px;cursor:pointer}
+button[aria-pressed="true"],.main{background:var(--hi);color:#2a0710;border-color:#2a0710}
+button:disabled{opacity:.4}
+button:focus-visible,.btn:focus-within,input:focus-visible{outline:3px solid #2f7bff}
+input[type=file]{position:absolute;opacity:0;width:1px}
+input[type=text]{flex:1;min-width:0;padding:9px;border-radius:8px;border:2px solid var(--ink);background:transparent;color:inherit;font:inherit}
+canvas,#result{display:block;width:min(100%,280px);margin:auto;box-shadow:0 8px 24px #0006}
+p{margin:8px 0 0}
+.start{background:#ffd23f;color:#2a0710;border:0;font-size:1.4rem;padding:18px 48px;box-shadow:0 4px 14px #0004}
+[hidden]{display:none!important}
+h2{font-size:1rem;margin:18px 0 0;padding-top:12px;border-top:2px solid #8884}
+#wrap{position:relative;width:min(100%,280px);margin:auto}
+#dels button{position:absolute;width:28px;height:28px;padding:0;background:#fff;color:#2a0710;border:2px solid #2a0710;line-height:1}
 </style>
 </head>
 <body>
 <main>
-  <h1>Photobooth ✨</h1>
-  <p style="margin:-10px 0 14px">by arvtrexien</p>
-  <section id="booth">
-    <div id="kotak"><video id="v" autoplay playsinline muted></video><div id="angka"></div><div id="kilat"></div></div>
-    <button id="mulai">Mulai foto 📸</button>
-    <p id="info">Siapkan 3 gaya terbaikmu</p>
-  </section>
-  <section id="hasil">
-    <img id="strip" alt="Hasil photobooth">
-    <div><button onclick="gambar('hitam')">Hitam</button><button onclick="gambar('krem')">Krem</button><button onclick="gambar('biru')">Biru</button></div>
-    <p>Tekan lama gambarnya kalau tombol simpan tidak jalan.</p>
-    <button id="simpan">Simpan</button><button id="ulang">Ulangi</button>
-  </section>
+<h1>Jepret Kece</h1>
+<p style="width:100%;margin:-12px 0 0;text-align:center;color:#fff;font-weight:700">by arvtrexien</p>
+<section>
+<div class="view"><video id="video" autoplay playsinline muted></video><div id="count"></div></div>
+<div class="row" style="justify-content:center"><button class="start" id="shoot">Mulai foto 📸</button></div>
+<p id="msg" role="status">Pilih jumlah kotak, lalu tekan Mulai foto.</p>
+<h2>Jumlah kotak</h2>
+<div class="row" id="totals"></div>
+<h2>Bentuk foto</h2>
+<div class="row" id="shapes"></div>
+<h2>Hiasan</h2>
+<div class="row" id="decos"></div>
+<h2>Filter</h2>
+<div class="row" id="filters"></div>
+<h2>Warna bingkai</h2>
+<div class="row" id="frames"></div>
+<h2>Tulisan di strip</h2>
+<div class="row"><input type="text" id="caption" maxlength="28" value="Bestie Forever" aria-label="Tulisan di strip"></div>
+</section>
+<section>
+<div id="wrap"><canvas id="strip" width="600" height="1800"></canvas><div id="dels"></div></div>
+<img id="result" alt="Strip foto jadi" hidden>
+<div class="row" style="justify-content:center"><button class="main" id="save" hidden>Unduh strip</button></div>
+</section>
 </main>
 <script>
-// tulisan di bawah hasil foto, boleh diganti
-const TULISAN='kamu sampai di ujung ⭐';
-const $=id=>document.getElementById(id),v=$('v');
-const tunggu=ms=>new Promise(r=>setTimeout(r,ms));
-
-navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}})
-  .then(s=>v.srcObject=s)
-  .catch(()=>$('info').textContent='Kamera tidak bisa dibuka. Buka link ini di Chrome atau Safari, lalu izinkan kamera.');
-
-function jepret(){
-  const c=document.createElement('canvas');c.width=800;c.height=600;
-  const x=c.getContext('2d');
-  const w=Math.min(v.videoWidth,v.videoHeight*4/3),h=w*3/4;
-  x.translate(800,0);x.scale(-1,1);
-  x.drawImage(v,(v.videoWidth-w)/2,(v.videoHeight-h)/2,w,h,0,0,800,600);
-  return c;
-}
-
-function klise(x,cy,sudut){
-  x.save();x.translate(450,cy);x.rotate(sudut);
-  x.shadowColor='#0005';x.shadowBlur=22;x.shadowOffsetY=12;
-  x.fillStyle='#2a1c13';x.fillRect(-850,-110,1700,220);x.shadowColor='transparent';
-  for(let p=-840;p<850;p+=42){x.fillStyle='#fbf5e8';x.fillRect(p,-97,22,28);x.fillRect(p,69,22,28)}
-  for(let p=-830;p<850;p+=260){x.fillStyle='#a88c6c';x.fillRect(p,-55,244,112);x.fillStyle='#e8c547';x.font='bold 18px monospace';x.textAlign='left';x.fillText('FILM 400',p+60,-64)}
-  x.restore();
-}
-function latar(x,h){x.fillStyle='#f3ead9';x.fillRect(0,0,900,h);
-  for(let y=150,i=0;y<h+200;y+=560,i++)klise(x,y,i%2?.33:-.3)}
-const bg=document.createElement('canvas');bg.width=900;bg.height=1600;latar(bg.getContext('2d'),1600);
-document.body.style.background='#f3ead9 url('+bg.toDataURL('image/jpeg',.85)+') center/cover fixed';
-
-let simpanan=[];
-const TEMA={hitam:['#0e0e10','#f4efe6'],krem:['#f8f1e2','#3a2b22'],biru:['#14265c','#dfe9ff']};
-function gambar(nama){
-  const [bg,tinta]=TEMA[nama],c=document.createElement('canvas');c.width=900;c.height=2250;
-  const x=c.getContext('2d');
-  latar(x,2250);x.fillStyle=bg;x.fillRect(65,30,770,2225);
-  x.fillStyle=tinta;
-  x.globalAlpha=1;x.textAlign='center';
-  x.font='76px Pacifico, cursive';x.fillText('photobooth',450,125);
-  simpanan.forEach((f,i)=>{const y=180+i*570;x.drawImage(f,90,y,720,540);
-    x.strokeStyle=tinta;x.lineWidth=4;x.strokeRect(90,y,720,540);
-    x.textAlign='right';x.font='26px monospace';x.fillStyle='#ffb347';x.fillText('0'+(i+1),790,y+515);x.fillStyle=tinta});
-  x.textAlign='center';
-  x.font='54px Pacifico, cursive';x.fillText(TULISAN,450,2010,680);
-  x.font='30px monospace';x.fillText('by arvtrexien',450,2235);x.fillText(new Date().toLocaleDateString('id-ID').replaceAll('/',' . '),450,2095);
-  for(let i=0,px=250;i<60;i++){const w=3+Math.random()*7;if(px<650)x.fillRect(px,2135,w,60);px+=w+4}
-  $('strip').src=c.toDataURL('image/png');
-}
-
-$('mulai').onclick=async()=>{
-  if(!v.videoWidth)return;
-  $('mulai').disabled=true;
-  const foto=[];
-  for(let i=0;i<3;i++){
-    $('info').textContent='Foto '+(i+1)+' dari 3';
-    for(let n=3;n>0;n--){$('angka').textContent=n;await tunggu(900)}
-    $('angka').textContent='';
-    foto.push(jepret());
-    $('kilat').style.opacity=1;await tunggu(120);$('kilat').style.opacity=0;await tunggu(600);
-  }
-  await document.fonts.load('60px Pacifico').catch(()=>{});
-  simpanan=foto;gambar('krem');
-  $('booth').style.display='none';$('hasil').style.display='block';
-  $('mulai').disabled=false;
-};
-$('ulang').onclick=()=>{$('hasil').style.display='none';$('booth').style.display='block';$('info').textContent='Siapkan 3 gaya terbaikmu';v.play()};
-$('simpan').onclick=()=>{const a=document.createElement('a');a.href=$('strip').src;a.download='photobooth.png';a.click()};
+const $=id=>document.getElementById(id),video=$('video'),cv=$('strip'),g=cv.getContext('2d');
+let shots=[],filter='Asli',frame='Lumut',busy=false,total=4;
+const filters=['Asli','Hitam putih','Hangat','Cerah','Film'];
+let shape='Kotak',deco='Polos';
+function outline(x,y){g.beginPath();
+if(deco=='Perangko')g.rect(x,y,520,380);
+else if(shape=='Love'){const m=x+260;g.moveTo(m,y+380);g.bezierCurveTo(x+100,y+280,x+20,y+200,x+30,y+115);g.bezierCurveTo(x+45,y-15,x+215,y-20,m,y+90);g.bezierCurveTo(x+305,y-20,x+475,y-15,x+490,y+115);g.bezierCurveTo(x+500,y+200,x+420,y+280,m,y+380)}
+else if(shape=='Gelombang'){g.moveTo(x+50,y);g.quadraticCurveTo(x+155,y+40,x+260,y);g.quadraticCurveTo(x+365,y+40,x+470,y);g.quadraticCurveTo(x+470,y+50,x+520,y+50);g.quadraticCurveTo(x+480,y+190,x+520,y+330);g.quadraticCurveTo(x+470,y+330,x+470,y+380);g.quadraticCurveTo(x+365,y+340,x+260,y+380);g.quadraticCurveTo(x+155,y+340,x+50,y+380);g.quadraticCurveTo(x+50,y+330,x,y+330);g.quadraticCurveTo(x+40,y+190,x,y+50);g.quadraticCurveTo(x+50,y+50,x+50,y)}
+else if(shape=='Bintang')for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,q=k%2?.56:1;g.lineTo(x+260+Math.cos(a)*265*q,y+210+Math.sin(a)*210*q)}
+else if(shape=='Saku'){g.moveTo(x,y);g.lineTo(x+520,y);g.lineTo(x+520,y+310);g.lineTo(x+260,y+380);g.lineTo(x,y+310)}
+else if(shape=='Bulat')g.roundRect(x,y,520,380,60);
+else if(shape=='Oval')g.roundRect(x+10,y,500,380,180);
+else if(shape=='Awan'){for(let k=0;k<=80;k++)g.lineTo(x+20+k*6,y+16-Math.abs(Math.sin(k/16*Math.PI))*16);for(let k=0;k<=60;k++)g.lineTo(x+500+Math.abs(Math.sin(k/15*Math.PI))*18,y+16+k*5.8);for(let k=80;k>=0;k--)g.lineTo(x+20+k*6,y+364+Math.abs(Math.sin(k/16*Math.PI))*16);for(let k=60;k>=0;k--)g.lineTo(x+20-Math.abs(Math.sin(k/15*Math.PI))*18,y+16+k*5.8)}
+else g.rect(x,y,520,380);g.closePath()}
+function dot(x,y,n,c){g.fillStyle=c;g.beginPath();g.arc(x,y,n,0,7);g.fill()}
+const frames={'Navy':['#14324f','#dce8f2',''],'Biru abu':['#7fa0bb','#10283f',''],'Biru es':['#cddde8','#14324f',''],'Gingham merah':['#f1e6d8','#5c1218','','#8c1c2477','kotak'],'Gingham biru':['#c3d2ee','#46365f','','#7f99cc55','kotak'],'Gingham pink':['#fbe3e8','#7a2842','','#e98ba055','kotak'],'Gingham krem':['#fffbe2','#6b4a12','','#e8d58a55','kotak'],'Bata':['#8c2a14','#fff3e0',''],'Kuning':['#efbc55','#4a2b0a',''],'Garis kuning':['#f2c21b','#111','','#111','garis'],'Surat':['#fbf3da','#5c1a1a','','#c9362c','surat'],'Dot putih':['#fff','#111','','#222'],'Dot hitam':['#0b0b0b','#fff','','#fff'],'Dot cokelat':['#4b392f','#fff6e5','','#e8dccb'],'Dot krem':['#fdf5e4','#4b392f','','#6b5c50'],'Dot marun':['#4e1d24','#fbeaea','','#d9b0ac'],'Dot merah putih':['#fff','#6e1423','','#6e1423'],'Dot lumut':['#9aa161','#2f2a10','','#fff'],'Dot pink':['#e3bfbd','#5a2630','','#fff'],'Dot pink muda':['#f9e4f0','#4a2a3a','','#777'],Hitam:['#000','#fff','♥'],Ceri:['#c4163a','#fff','♥'],Pink:['#ffc2d4','#7a1f45','♥'],Lilac:['#cdb8f0','#3d2466','✿'],Mentega:['#ffe9a3','#6b4400','★'],Mint:['#bff0d8','#14533c','✿'],Marun:['#6e1423','#ffe3c2','♥'],Lumut:['#7c8a45','#4a2a17','♥'],Coklat:['#6b4430','#f7f1e6','♥'],Susu:['#fffaf0','#2a0710','✿'],Langit:['#a9d8ff','#12335c','★'],Malam:['#111322','#ffd23f','✦']};
+function tone(c){const d=c.getImageData(0,0,c.canvas.width,c.canvas.height),p=d.data;
+for(let i=0;i<p.length;i+=4){let r=p[i],v=p[i+1],b=p[i+2];
+if(filter=='Hitam putih'){r=v=b=(r*.3+v*.59+b*.11-128)*1.15+128}
+else if(filter=='Hangat'){r=r*1.08+10;v=v*1.02+4;b*=.9}
+else if(filter=='Cerah'){r=r*1.08+14;v=v*1.08+14;b=b*1.08+16}
+else if(filter=='Film'){const l=r*.3+v*.59+b*.11,n=(Math.random()-.5)*28;r=(r*.8+l*.2)*.86+34+n;v=(v*.8+l*.2)*.86+28+n;b=(b*.8+l*.2)*.78+30+n}
+p[i]=r;p[i+1]=v;p[i+2]=b}
+c.putImageData(d,0,0)}
+function draw(){
+const cols=total>=6?2:1,W=cols*560+40;cv.width=W;cv.height=Math.ceil(total/cols)*400+230;
+const [bg,fg,s,dc,pola]=frames[frame];g.fillStyle=bg;g.fillRect(0,0,W,cv.height);
+if(pola=='kotak'){g.fillStyle=dc;for(let p=0;p<W;p+=48)g.fillRect(p,0,24,cv.height);for(let p=0;p<cv.height;p+=48)g.fillRect(0,p,W,24)}
+else if(pola=='garis'){g.strokeStyle=dc;g.lineWidth=18;for(let p=-cv.height;p<W;p+=44){g.beginPath();g.moveTo(p,cv.height);g.lineTo(p+cv.height,0);g.stroke()}}
+else if(pola=='surat'){for(let p=0,k=0;p<cv.height;p+=44,k++)for(const x of[0,W-18]){g.fillStyle=k%2?dc:'#2d4a8a';g.fillRect(x,p,18,28)}for(let p=0,k=0;p<W;p+=44,k++)for(const y of[0,cv.height-18]){g.fillStyle=k%2?dc:'#2d4a8a';g.fillRect(p,y,28,18)}}
+else if(dc)for(let y=10,k=0;y<cv.height;y+=26,k++)for(let x=k%2?26:10;x<W;x+=32)dot(x,y,4,dc);
+for(let i=0;i<total;i++){const x=40+(i%cols)*560,y=40+Math.floor(i/cols)*400;
+if(shots[i]){const t=document.createElement('canvas');t.width=520;t.height=380;const c=t.getContext('2d',{willReadFrequently:true});c.drawImage(shots[i],0,0);if(filter!='Asli')tone(c);g.save();outline(x,y);g.clip();g.drawImage(t,x,y);g.restore()}
+else{g.fillStyle='#8886';outline(x,y);g.fill()}
+if(shape!='Kotak'&&deco!='Perangko'){g.strokeStyle=fg;g.lineWidth=7;outline(x,y);g.stroke()}
+if(deco=='Pita'){g.strokeStyle=fg;g.lineWidth=5;g.beginPath();const a=x+260,b=y+(shape=='Love'?85:12);g.moveTo(a,b);g.bezierCurveTo(a-80,b-50,a-80,b+40,a,b);g.bezierCurveTo(a+80,b-50,a+80,b+40,a,b);g.lineTo(a-35,b+55);g.moveTo(a,b);g.lineTo(a+35,b+55);g.stroke()}
+if(deco=='Bunga')for(const[px,py,c]of[[25,25,'#fff4ea'],[500,355,'#c97a7a']]){for(let k=0;k<5;k++)dot(x+px+Math.cos(k*1.257)*30,y+py+Math.sin(k*1.257)*30,26,c);dot(x+px,y+py,16,'#e8b23a')}
+if(deco=='Bintang'){g.textAlign='center';for(const[px,py,t,c,z]of[[30,50,'★','#ffd86b',70],[80,95,'✦','#fff',40],[495,370,'♥','#f2a7c3',75],[440,385,'✦','#fff',40]]){g.fillStyle=c;g.font=z+'px sans-serif';g.fillText(t,x+px,y+py)}}
+if(deco=='Jendela'){g.fillStyle=fg;g.fillRect(x,y,520,42);[0,1,2].forEach(k=>dot(x+440+k*28,y+21,8,bg));g.strokeStyle=fg;g.lineWidth=8;g.strokeRect(x,y,520,380)}
+if(deco=='REC'){g.strokeStyle='#fff';g.lineWidth=6;for(const[px,py,dx,dy]of[[20,20,1,1],[500,20,-1,1],[20,360,1,-1],[500,360,-1,-1]]){g.beginPath();g.moveTo(x+px+dx*45,y+py);g.lineTo(x+px,y+py);g.lineTo(x+px,y+py+dy*45);g.stroke()}dot(x+55,y+55,12,'#e11');g.fillStyle='#fff';g.font='bold 32px sans-serif';g.textAlign='left';g.fillText('REC',x+75,y+67)}
+if(deco=='Perangko'){g.strokeStyle=fg;g.lineWidth=36;g.strokeRect(x+18,y+18,484,344);for(let k=0;k<=520;k+=32.5){dot(x+k,y,11,bg);dot(x+k,y+380,11,bg)}for(let k=0;k<=380;k+=31.67){dot(x,y+k,11,bg);dot(x+520,y+k,11,bg)}}}
+if(deco=='Renda')for(let y=12;y<cv.height;y+=30)for(const x of[0,W]){dot(x,y,19,'#f4efe6');dot(x<1?9:W-9,y,4,'#8a7d72')}
+if(deco=='Film')for(let y=10;y<cv.height;y+=36)for(const x of[0,W-28]){g.fillStyle='#000';g.fillRect(x,y-10,28,36);g.fillStyle='#fff';g.fillRect(x+7,y,14,18)}
+if(dc){g.fillStyle=bg;g.fillRect(40,cv.height-188,W-80,174)}
+g.fillStyle=fg;g.textAlign='center';g.font='34px sans-serif';
+for(let i=0;i<Math.ceil(total/cols);i++){g.fillText(s,20,70+i*400);g.fillText(s,W-20,410+i*400)}
+g.font='48px Shrikhand,cursive';g.fillText($('caption').value,W/2,cv.height-130,W-60);
+g.font='26px "DM Sans",sans-serif';g.fillText(new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}),W/2,cv.height-75);
+g.fillText('by arvtrexien',W/2,cv.height-35);
+$('result').hidden=true;cv.hidden=false;
+$('dels').textContent='';
+if(!busy)for(let i=0;i<total;i++){if(!shots[i])continue;const b=document.createElement('button');b.textContent='✕';b.setAttribute('aria-label','Hapus foto '+(i+1));
+b.style.left=(40+(i%cols)*560+430)/W*100+'%';b.style.top=(40+Math.floor(i/cols)*400+10)/cv.height*100+'%';
+b.onclick=()=>{delete shots[i];$('save').hidden=!shots.some(Boolean);$('msg').textContent='Foto dihapus. Tekan Mulai foto untuk mengisi yang kosong.';draw()};$('dels').append(b)}}
+function crop(src,w,h,mirror){const t=document.createElement('canvas');t.width=520;t.height=380;const c=t.getContext('2d'),k=Math.max(520/w,380/h);
+if(mirror){c.translate(520,0);c.scale(-1,1)}
+c.drawImage(src,(520-w*k)/2,(380-h*k)/2,w*k,h*k);return t}
+function chips(box,list,get,set){list.forEach(n=>{const b=document.createElement('button');b.textContent=n;b.setAttribute('aria-pressed',n==get);b.onclick=()=>{if(busy)return;set(n);[...$(box).children].forEach(x=>x.setAttribute('aria-pressed',x==b));draw()};$(box).append(b)})}
+chips('totals',['1 kotak','2 kotak','3 kotak','4 kotak','5 kotak','6 kotak','8 kotak'],'4 kotak',n=>{total=parseInt(n);shots=shots.slice(0,total)});
+chips('shapes',['Kotak','Love','Gelombang','Bulat','Oval','Awan','Bintang','Saku'],shape,n=>shape=n);
+chips('decos',['Polos','Renda','Pita','Film','Jendela','REC','Perangko','Bunga','Bintang'],deco,n=>deco=n);
+chips('filters',filters,filter,n=>filter=n);chips('frames',Object.keys(frames),frame,n=>frame=n);
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function camera(){if(video.srcObject)return true;
+try{video.srcObject=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}});await video.play();return true}
+catch(e){$('msg').textContent='Izinkan akses kamera, lalu tekan Mulai foto lagi.';return false}}
+$('shoot').onclick=async()=>{if(busy)return;
+busy=true;$('shoot').disabled=true;
+if(!await camera()){busy=false;$('shoot').disabled=false;return}
+$('save').hidden=true;if(Array.from({length:total},(_,i)=>shots[i]).every(Boolean))shots=[];draw();
+for(let i=0;i<total;i++){if(shots[i])continue;for(let n=3;n;n--){$('count').textContent=n;await wait(900)}$('count').textContent='';shots[i]=crop(video,video.videoWidth,video.videoHeight,true);draw();await wait(600)}
+busy=false;$('shoot').disabled=false;$('msg').textContent='Jadi! Pilih filter dan bingkai, lalu unduh.';$('save').hidden=false;draw()};
+$('caption').oninput=draw;
+const dl=window.claude?.use?claude.use('downloads'):Promise.resolve(null);
+$('save').onclick=async()=>{if(!shots.some(Boolean)){$('msg').textContent='Ambil atau pilih foto dulu ya.';return}
+const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
+try{const d=await dl;if(!d){if(window.claude)throw 0;const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='jepret-kece.png';a.click();$('msg').textContent='Strip diunduh.';return}await d.save({filename:'jepret-kece.png',data:blob});$('msg').textContent='Strip tersimpan.'}
+catch(e){$('result').src=cv.toDataURL();$('result').hidden=false;cv.hidden=true;$('dels').textContent='';$('msg').textContent='Belum terunduh. Tekan lama atau klik kanan gambar strip untuk menyimpan.'}};
+draw();document.fonts.ready.then(draw);
 </script>
 </body>
 </html>
